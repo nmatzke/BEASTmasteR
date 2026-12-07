@@ -607,18 +607,27 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 
 		cat("(1) cd (change directory) to wherever you saved outfn. Probably your working directory:\n")
 		
-		run_cmd1 = paste0(">>> cd ", addslash(getwd()))
+		tmpwd = gsub(pattern=" ", replacement="\ ", x=addslash(getwd()), ignore.case=TRUE)
+		run_cmd1 = paste0(">>> cd ", tmpwd)
 		cat(run_cmd1)
 		cat("\n\n")
 		cat("(2) Run Beast2.\n")
-		run_cmd2 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -java -seed 754321 -overwrite ", outfn)
+		#run_cmd2 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -java -seed 754321 -overwrite ", outfn)
+		#cat(run_cmd2)
+		run_cmd2 = paste0(">>> /Applications/BEAST\ 2.7.7/bin/beast -seed 754321123 -instances 15 -threads 15 -overwrite runthis_v1.xml")
 		cat(run_cmd2)
+		
 		cat("\n\n")
-		cat("-java means you don't need Beagle, but makes it slower.\n-Xms512m and -Xmx512 control how much RAM is used; double etc., if you need more.\n-seed is the starting seed so you can replicate the analysis.\n-overwrite means you will overwrite the output file. Rename it if you don't want to do this!\n\n")
+		cat("		-seed is the starting seed so you can replicate the analysis.
+				-overwrite means you will overwrite the output file. Rename it if you don't want to do this!\n
+		  These might be possible (old options for java -jar running of beast.jar:
+				-java means you don't need Beagle, but makes it slower.
+				-Xms512m and -Xmx512 control how much RAM is used; double etc., if you need more.")
 
 		cat("(3) This runs the help for Beast. See also google and the Beast2 website and beast-users google group!\n")
 
-		run_cmd3 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -help")
+		#run_cmd3 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -help")
+		run_cmd3 = paste0(">>> /Applications/BEAST\ 2.7.7/bin/beast -help")
 		cat(run_cmd3)
 		cat("\n\n")
 
@@ -627,35 +636,43 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 		mcc_fn = paste0(get_fn_prefix(settings$treelog_fn), ".mcc")
 		mcc_fn
 		#run_cmd4 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/treeannotator.jar -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
-		run_cmd4 = paste0(">>> /Applications/BEAST_", BEAST2_version, "/bin/treeannotator -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
+		run_cmd4 = paste0(">>> /Applications/BEAST\ ", BEAST2_version, "/bin/treeannotator -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
 		cat(run_cmd4)
 		cat("\n\n")
+		#/Applications/BEAST\ 2.7.7/bin/treeannotator -height median -burnin 50 -limit 0 treeLog.txt treeLog.mcc
+		
 		
 		cat("(5) This runs the help for TreeAnnotator. See also google and the Beast2 website and beast-users google group!\n")
 		run_cmd5 = paste0(">>> /Applications/BEAST_", BEAST2_version, "/bin/treeannotator -help")
 		cat(run_cmd5)
 		cat("\n\n")
 		
-		cat("(6) This opens the MCC tree in FigTree. You should also inspect the trace log files with Tracer.app!!\n")
-		mcc_fn_wDir = slashslash(paste0(addslash(getwd()), mcc_fn))
-		run_cmd6 = paste0(">>> open -n /Applications/FigTree_v1.4.4.app --args ", mcc_fn)
+		cat("(6) This uses the R script 'plotMCC_v3.R' to read the mcc file, make ladderized Newick and NEXUS files, and PDFs.\n")
+		run_cmd6 = paste0(">>> Rscript plotMCC_v3.R")
 		cat(run_cmd6)
+		cat("\n\n")
+
+		cat("(7) This opens the MCC tree in FigTree, if desired. You should also inspect the trace log files with Tracer.app!!\n")
+		mcc_fn_wDir = slashslash(paste0(addslash(getwd()), mcc_fn))
+		run_cmd7 = paste0(">>> open -n /Applications/FigTree\ v1.4.4.app --args ", mcc_fn)
+		cat(run_cmd7)
 		cat("\n==================================================\n")
+
+
 
 		cat("\n==================================================\n")
 		cat("All commands, without comments:\n")
-		txt = paste(c(run_cmd1, run_cmd2, run_cmd3, run_cmd4, run_cmd5, run_cmd6), sep="\n", collapse="\n")
+		txt = paste(c(run_cmd1, run_cmd2, run_cmd3, run_cmd4, run_cmd5, run_cmd6, run_cmd7), sep="\n", collapse="\n")
 		txt = gsub(pattern=">>> ", replacement="", x=txt)
 		cat(txt)
 		cat("\n==================================================\n")
 
-	
-		txt = paste("\n==================================================\nBEASTmasteR is writing Beast2 XML to:\n\n", outfn, "\n\nYour current working directory (getwd()) is:\n\n", getwd(), "\n==================================================\n", "\n====================================================================================================\n====================================================================================================\nIF YOU USE BEASTmasteR IN YOUR PUBLICATIONS, PLEASE CITE IT: http://phylo.wikidot.com/beastmaster#citation\n====================================================================================================\n====================================================================================================\n\n")
+		tmpwd = gsub(pattern=" ", replacement="\ ", x=addslash(getwd()), ignore.case=TRUE)
+		txt = paste("\n==================================================\nBEASTmasteR is writing Beast2 XML to:\n\n", outfn, "\n\nYour current working directory (getwd()) is:\n\n", tmpwd, "\n==================================================\n", "\n====================================================================================================\n====================================================================================================\nIF YOU USE BEASTmasteR IN YOUR PUBLICATIONS, PLEASE CITE IT: http://phylo.wikidot.com/beastmaster#citation\n====================================================================================================\n====================================================================================================\n\n")
 		cat(txt)
 		
 		} # END if (printall != "none")
-		
-
+	
 		
 		return(outfn)
 		} # END if (is.null(outfn))
