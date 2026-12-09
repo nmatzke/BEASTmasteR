@@ -685,14 +685,6 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		branchRateModel_XMLs = list(bl(), bl(), shared_clock_title_XML, bl(), clock_type_XML, branchRateModel_XML)	
 
 
-		# <prior id="RRateChangesPrior.c:shared_clock" name="distribution">
-		# 		<x id="RRateChanges.c:shared_clock" spec="beast.base.evolution.Sum">
-		# 				<arg idref="Indicators.c:shared_clock"/>
-		# 		</x>
-		# 		<distr id="Poisson.0" spec="distribution.Poisson">
-		# 				<parameter id="RealParameter.5" spec="parameter.RealParameter" estimate="false" name="lambda">0.6931471805599453</parameter>
-		# 		</distr>
-		# </prior>
 
 
 
@@ -710,6 +702,38 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		clockModel_screenLog_XML = tmpXML$screenlog
 		clockModel_traceLog_XML = tmpXML$tracelog
 
+		# Add an extra prior for sum of indicators for RLC rate changes
+		# <prior id="RRateChangesPrior.c:shared_clock" name="distribution">
+		# 		<x id="RRateChanges.c:shared_clock" spec="beast.base.evolution.Sum">
+		# 				<arg idref="Indicators.c:shared_clock"/>
+		# 		</x>
+		# 		<distr id="Poisson.0" spec="distribution.Poisson">
+		# 				<parameter id="RealParameter.5" spec="parameter.RealParameter" estimate="false" name="lambda">0.6931471805599453</parameter>
+		# 		</distr>
+		# </prior>
+
+ 		# <distribution id="prP_PoissonDistrib_sumRLC_RateChanges" spec="beast.base.inference.distribution.Prior">
+		# 	<x id="sumRLC_RateChanges_shared_clock" spec="beast.base.evolution.Sum">
+		# 			<arg idref="Indicators_RLC_RateChanges_shared_clock"/>
+		# 	</x>
+		# 
+		# 	<distr id="PoissonDistrib_sum_RLC_RateChanges" spec="beast.base.inference.distribution.Poisson">
+		# 			<parameter id="PoissonDistrib_sumRLC_RateChanges_lambda" estimate="false" name="lambda">0.6931471805599453</parameter>
+		# 	</distr>
+		# </distribution>
+
+		lambda = 0.6931471805599453
+
+		distribution_name = paste0("PoissonDistrib_on_sum_of_RLC_RateChanges_", clockModel_name)
+		param1_name = paste0("lambda_for_PoissonDistrib_on_sum_of_RLC_RateChanges_", clockModel_name)
+		param1_XML = xmlNode(name="parameter", lambda, attrs=list(id=param1_name, estimate="false", name="lambda")
+		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson", .children=param1_XML)
+		
+		arg_XML = 
+		
+		Indicators_of_shared_clock_id
+		
+		
 
 		#######################################################
 		# Operators on rate categories -- Random Local Clock model
@@ -727,6 +751,7 @@ priors_on_stdev_of_shared_clock_XML = NULL
 			tmpXML$operators,
 			list( IndicatorsBitFlip_operator_XML, ClockRateScaler_operator_XML)
 			) # END clockModel_operators_XML
+		
 		
 
 		# Add logs for Indicators_idref and LocalRates_idref, but leave them commented out

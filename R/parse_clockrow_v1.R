@@ -609,7 +609,7 @@ clock_df_row_to_XML_distribution_justMean <- function(clock_df, tree_name="share
 	# 2026-10-15_updated for Gamma distribution on clockrates, 2026-10-15
 	# And prior on number of rate shifts in RLC clock
 	# Make the distribution, before it goes into the prior
-	if (clock_df$clockrate_prior_dist == "gamma")
+	if (clock_df$clockrate_prior_dist == "gamma" || clock_df$clockrate_prior_dist == "rlc")
 		{
 		id_of_prior_distrib_on_clock_mean = paste0("prP_GammaDistrib_on_clockrates_for_", clockModel_name)
 
@@ -631,8 +631,9 @@ clock_df_row_to_XML_distribution_justMean <- function(clock_df, tree_name="share
 		distrib_XML = xmlNode(name="Gamma", attrs=list(id=distribution_name, name="distr"), .children=list(gamma_params_XMLs))
 
 		txt = paste0(" Prior probability density on the rates of '", clockModel_name, "', according to a ", clock_df$clockrate_prior_dist, " distribution with alpha=", alpha, ", beta=", beta, ", offset=", offset, ". ")
-		} # END if (clock_df$clockrate_prior_dist == "uniform")
-
+		} # END if (clock_df$clockrate_prior_dist == "gamma" || clock_df$clockrate_prior_dist == "rlc")
+	
+	# RLC: Random Local Clock also has a prior on the NUMBER of rate shift indicators
 
 	
 	########################################################################
