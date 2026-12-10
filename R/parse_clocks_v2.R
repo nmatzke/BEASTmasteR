@@ -663,8 +663,15 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		LocalRates_of_shared_clock_id = paste0("LocalRates_of_", clockModel_name)
 		clock_rate_mean_idref = paste0("@", mean_of_shared_clock_id)
 		LocalRates_idref = paste0("@", LocalRates_of_shared_clock_id)
-
 		LocalRates_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=LocalRates_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
+
+		# MeanRate of Random Local Clock
+		MeanRate_of_shared_clock_id = paste0("MeanRate_of_", clockModel_name)
+		clock_rate_mean_idref = paste0("@", mean_of_shared_clock_id)
+		MeanRate_idref = paste0("@", MeanRate_of_shared_clock_id)
+		MeanRate_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=MeanRate_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
+
+HERE HERE
 		
 		state_XMLs = list(bl(), shared_clock_title_XML, bl(), clock_type_XML, mean_of_shared_clock_XML, Indicators_of_shared_clock_XML, LocalRates_of_shared_clock_XML)
 
@@ -724,25 +731,29 @@ priors_on_stdev_of_shared_clock_XML = NULL
 
 		lambda = 0.6931471805599453
 
-		distribution_name = paste0("PoissonDistrib_on_sum_of_RLC_RateChanges_", clockModel_name)
-		param1_name = paste0("lambda_for_PoissonDistrib_on_sum_of_RLC_RateChanges_", clockModel_name)
+		distribution_name = paste0("PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
+		param1_name = paste0("lambda_for_PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
 		param1_XML = xmlNode(name="parameter", lambda, attrs=list(id=param1_name, estimate="false", name="lambda")
 		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson", .children=param1_XML)
 		
-		arg_XML = 
+		rlc_rate_change_indicators_name = paste0("RLC_RateChangeIndicators_", clockModel_name)
+		arg_XML = xmlNode(name="arg", attrs=list(idref=rlc_rate_change_indicators_name))
+		x_id = paste0("sum_of_RLC_RateChangeIndicators_", clockModel_name)
+		x_XML = xmlNode(name="x", attrs=list(id=x_id, spec="beast.base.evolution.Sum"), .children=list(arg_XML))
 		
-		Indicators_of_shared_clock_id
-		
+		prior_rlc_rateChanges_id = paste0("prP_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
+		prior_rlc_rateChanges_XML = xmlNode("prior", attrs=list(id=prior_rlc_rateChanges_id, name="distribution"), .children=list(arg_XML, x_XML))
+		clockModel_priors_XML = cl(clockModel_priors_XML, prior_rlc_rateChanges_XML)
 		
 
 		#######################################################
 		# Operators on rate categories -- Random Local Clock model
 		#######################################################
-		IndicatorsBitFlip_operator_id = paste0("IndicatorsBitFlip_", clockModel_name)
-		IndicatorsBitFlip_operator_XML = xmlNode(name="operator", attrs=list(id=IndicatorsBitFlip_operator_id, parameter=Indicators_idref, spec="BitFlipOperator", weight="15.0") )
+		IndicatorsBitFlip_operator_id = paste0("IndicatorsBitFlip_for_RLC_RateChangeIndicators_", clockModel_name)
+		IndicatorsBitFlip_operator_XML = xmlNode(name="operator", attrs=list(id=IndicatorsBitFlip_operator_id, parameter=Indicators_idref, spec="operator.BitFlipOperator", weight="15.0") )
 	
 		ClockRateScaler_operator_id = paste0("ClockRateScaler_", clockModel_name)
-		ClockRateScaler_operator_XML = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id, parameter=LocalRates_idref, spec="ScaleOperator", weight="15.0", scaleFactor="0.5") )
+		ClockRateScaler_operator_XML = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id, parameter=LocalRates_idref, spec="kernel.BactrianScaleOperator", weight="15.0", scaleFactor="0.1", upper="10.0") )
 	
 		rateCategories_xmlComment = xmlCommentNode(paste0(" Operators on Random Local Clock model (rlc) parameters for clock model: ", clockModel_name, " "))
 	
