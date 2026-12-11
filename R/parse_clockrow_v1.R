@@ -634,7 +634,6 @@ clock_df_row_to_XML_distribution_justMean <- function(clock_df, tree_name="share
 		} # END if (clock_df$clockrate_prior_dist == "gamma" || clock_df$clockrate_prior_dist == "rlc")
 	
 	# RLC: Random Local Clock also has a prior on the NUMBER of rate shift indicators
-
 	
 	########################################################################
 	# Now, make the prior probability distribution for the mean of the clock model

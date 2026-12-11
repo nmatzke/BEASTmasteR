@@ -296,7 +296,7 @@ priors_on_stdev_of_shared_clock_XML = NULL
 #		branchRateModel_Exponential_mean_XMLcomment = xmlCommentNode(" The random local clock has no internal distribution of branch rates ")
 #	
 #		# XML for branchRateModel
-#		branchRateModel_XML = xmlNode(name="branchRateModel", attrs=list(id=clockModel_name, clock.rate=clock_rate_mean_idref, indicators=Indicators_idref, rates=LocalRates_idref, spec="beast.base.evolution.branchratemodel.RandomLocalClockModel", tree=tree_name_idref) )
+#		branchRateModel_XML = xmlNode(name="branchRateModel", attrs=list(id=clockModel_name, clock.rate=clock_rate_mean_idref, indicators=Indicators_of_shared_clock_idref, rates=LocalRates_idref, spec="beast.base.evolution.branchratemodel.RandomLocalClockModel", tree=tree_name_idref) )
 #
 #		# Make into a list
 #		branchRateModel_XMLs = list(bl(), bl(), shared_clock_title_XML, bl(), clock_type_XML, branchRateModel_XML)	
@@ -420,7 +420,7 @@ priors_on_stdev_of_shared_clock_XML = NULL
 	
 		clockModel_operators_XML = cl(bl(), bl(), rateCategories_xmlComment, 			tmpXML$operators, rateCategories_branchRatesCycle_operator_XML, rateCategories_Uniform_operator_XML)
 
-		# Add logs for Indicators_idref and LocalRates_idref, but leave them commented out
+		# Add logs for Indicators_of_shared_clock_idref and LocalRates_idref, but leave them commented out
 		rateCategories_logtxt_XML = xmlCommentNode(" Log rate categories, if desired (may be a ridiculous number of columns). ")
 		rateCategories_logtxt_XML2 = xmlCommentNode(" (Note: rates are typically also logged in the treeLog) ")
 
@@ -520,7 +520,7 @@ priors_on_stdev_of_shared_clock_XML = NULL
 			list( rateCategories_RandomWalk_operator_XML, rateCategories_Swap_operator_XML, rateCategories_Uniform_operator_XML)
 			) # END clockModel_operators_XML
 
-		# Add logs for Indicators_idref and LocalRates_idref, but leave them commented out
+		# Add logs for Indicators_of_shared_clock_idref and LocalRates_idref, but leave them commented out
 		rateCategories_logtxt_XML = xmlCommentNode(" Log rate categories, if desired (may be a ridiculous number of columns). ")
 		rateCategories_logtxt_XML2 = xmlCommentNode(" (Note: rates are typically also logged in the treeLog) ")
 
@@ -617,7 +617,7 @@ priors_on_stdev_of_shared_clock_XML = NULL
 
 
 
-		# Add logs for Indicators_idref and LocalRates_idref, but leave them commented out
+		# Add logs for Indicators_of_shared_clock_idref and LocalRates_idref, but leave them commented out
 		rateCategories_logtxt_XML = xmlCommentNode(" Log rate categories, if desired (may be a ridiculous number of columns). ")
 		rateCategories_logtxt_XML2 = xmlCommentNode(" (Note: rates are typically also logged in the treeLog) ")
 		if (log_rateCategories == FALSE)
@@ -626,10 +626,8 @@ priors_on_stdev_of_shared_clock_XML = NULL
 			rateCategories_log_txt_XML = xmlCommentNode(rateCategories_log_txt)
 			
 			# Add to the log file
-			} else {
-			
+			} else {			
 			rateCategories_log_txt_XML = xmlNode(name="log", attrs=list(idref=rateCategories_of_shared_clock_id))
-			
 			} # END if (log_rateCategories == FALSE)
 		clockModel_traceLog_XML = c(clockModel_traceLog_XML, list(bl(), bl(), rateCategories_logtxt_XML, rateCategories_logtxt_XML2, rateCategories_log_txt_XML))
 		
@@ -641,9 +639,9 @@ priors_on_stdev_of_shared_clock_XML = NULL
 	# rlc = "RandomLocalClock"
 	#######################################################
 	if (tolower(clock_type) == "rlc")
-		{
-		# Setup: stateNodes
-		
+		{		
+		# START STATE XMLs
+		# Name and info
 		clock_type_txt = paste0(" rlc: Correlated, 'Random Local Clock' rates on branches ")
 		clock_type_XML = xmlCommentNode(clock_type_txt)
 	
@@ -653,11 +651,14 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		# Indicators of Random Local Clock
 		Indicators_of_shared_clock_id = paste0("Indicators_of_", clockModel_name)
 		clock_rate_mean_idref = paste0("@", mean_of_shared_clock_id)
-		Indicators_idref = paste0("@", Indicators_of_shared_clock_id)
+		Indicators_of_shared_clock_idref = paste0("@", Indicators_of_shared_clock_id)
 
+		# StateNode for indicators of rate shifts
 		# 2026-09-15
 		#Indicators_of_shared_clock_XML = xmlNode(name="stateNode", "true", attrs=c(id=Indicators_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.BooleanParameter"))
+		# Statenode
 		Indicators_of_shared_clock_XML = xmlNode(name="stateNode", "false", attrs=c(id=Indicators_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.BooleanParameter"))
+
 
 		# LocalRates of Random Local Clock
 		LocalRates_of_shared_clock_id = paste0("LocalRates_of_", clockModel_name)
@@ -670,10 +671,9 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		clock_rate_mean_idref = paste0("@", mean_of_shared_clock_id)
 		MeanRate_idref = paste0("@", MeanRate_of_shared_clock_id)
 		MeanRate_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=MeanRate_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
-
-HERE HERE
 		
 		state_XMLs = list(bl(), shared_clock_title_XML, bl(), clock_type_XML, mean_of_shared_clock_XML, Indicators_of_shared_clock_XML, LocalRates_of_shared_clock_XML)
+		# END STATE XMLs
 
 
 
@@ -686,7 +686,7 @@ HERE HERE
 		branchRateModel_Exponential_mean_XMLcomment = xmlCommentNode(" The random local clock has no internal distribution of branch rates ")
 	
 		# XML for branchRateModel
-		branchRateModel_XML = xmlNode(name="branchRateModel", attrs=list(id=clockModel_name, clock.rate=clock_rate_mean_idref, indicators=Indicators_idref, rates=LocalRates_idref, spec="beast.base.evolution.branchratemodel.RandomLocalClockModel", tree=tree_name_idref) )
+		branchRateModel_XML = xmlNode(name="branchRateModel", attrs=list(id=clockModel_name, clock.rate=clock_rate_mean_idref, indicators=Indicators_of_shared_clock_idref, rates=LocalRates_idref, spec="beast.base.evolution.branchratemodel.RandomLocalClockModel", tree=tree_name_idref) )
 
 		# Make into a list
 		branchRateModel_XMLs = list(bl(), bl(), shared_clock_title_XML, bl(), clock_type_XML, branchRateModel_XML)	
@@ -733,8 +733,8 @@ HERE HERE
 
 		distribution_name = paste0("PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
 		param1_name = paste0("lambda_for_PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
-		param1_XML = xmlNode(name="parameter", lambda, attrs=list(id=param1_name, estimate="false", name="lambda")
-		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson", .children=param1_XML)
+		param1_XML = xmlNode(name="parameter", lambda, attrs=list(id=param1_name, estimate="false", name="lambda"))
+		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson", .children=param1_XML))
 		
 		rlc_rate_change_indicators_name = paste0("RLC_RateChangeIndicators_", clockModel_name)
 		arg_XML = xmlNode(name="arg", attrs=list(idref=rlc_rate_change_indicators_name))
@@ -750,22 +750,32 @@ HERE HERE
 		# Operators on rate categories -- Random Local Clock model
 		#######################################################
 		IndicatorsBitFlip_operator_id = paste0("IndicatorsBitFlip_for_RLC_RateChangeIndicators_", clockModel_name)
-		IndicatorsBitFlip_operator_XML = xmlNode(name="operator", attrs=list(id=IndicatorsBitFlip_operator_id, parameter=Indicators_idref, spec="operator.BitFlipOperator", weight="15.0") )
+		IndicatorsBitFlip_operator_XML = xmlNode(name="operator", attrs=list(id=IndicatorsBitFlip_operator_id, parameter=Indicators_of_shared_clock_idref, spec="operator.BitFlipOperator", weight="15.0") )
 	
 		ClockRateScaler_operator_id = paste0("ClockRateScaler_", clockModel_name)
 		ClockRateScaler_operator_XML = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id, parameter=LocalRates_idref, spec="kernel.BactrianScaleOperator", weight="15.0", scaleFactor="0.1", upper="10.0") )
+
+		ClockRateScaler_operator_id2 = paste0("randomClockScaler_", clockModel_name)
+		ClockRateScaler_operator_XML2 = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id2, parameter=clock_rate_mean_idref, spec="kernel.BactrianScaleOperator", weight="1.0", scaleFactor="0.1", upper="10.0") )
+
+		ClockRateScaler_operator_id3 = paste0("randomClockUpDownOperator_", clockModel_name)
+		up_operator_XML = xmlNode(name="up", attrs=list(idref=clock_rate_mean_idref))
+		down_operator_XML = xmlNode(name="down", attrs=list(idref=tree_name_idref))
+
+		ClockRateScaler_operator_XML3 = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id3, spec="operator.kernel.BactrianUpDownOperator", weight="3.0", scaleFactor="0.1"), .children=list(up_operator_XML, down_operator_XML) )
+
 	
 		rateCategories_xmlComment = xmlCommentNode(paste0(" Operators on Random Local Clock model (rlc) parameters for clock model: ", clockModel_name, " "))
 	
 		clockModel_operators_XML = c(
 			list(bl(), bl(), rateCategories_xmlComment), 
 			tmpXML$operators,
-			list( IndicatorsBitFlip_operator_XML, ClockRateScaler_operator_XML)
+			list( IndicatorsBitFlip_operator_XML, ClockRateScaler_operator_XML, ClockRateScaler_operator_XML2, ClockRateScaler_operator_XML3)
 			) # END clockModel_operators_XML
 		
 		
 
-		# Add logs for Indicators_idref and LocalRates_idref, but leave them commented out
+		# Add logs for Indicators_of_shared_clock_idref and LocalRates_idref, but leave them commented out
 		rateCategories_logtxt_XML = xmlCommentNode(" Log rate categories, if desired (may be a ridiculous number of columns). ")
 		rateCategories_logtxt_XML2 = xmlCommentNode(" (Note: rates are typically also logged in the treeLog) ")
 		if (log_rateCategories == FALSE)
@@ -782,8 +792,11 @@ HERE HERE
 			LocalRates_log_txt_XML = xmlNode(name="log", attrs=list(idref=LocalRates_of_shared_clock_id))
 			
 			} # END if (log_rateCategories == FALSE)
-		clockModel_traceLog_XML = c(clockModel_traceLog_XML, list(bl(), bl(), rateCategories_logtxt_XML, rateCategories_logtxt_XML2, Indicators_log_txt_XML, LocalRates_log_txt_XML))
-
+		sum_of_rateChanges_log_XML = xmlNode(name="log", attrs=list(idref=x_id))
+		prior_on_sum_of_rateChanges_log_XML = xmlNode(name="log", attrs=list(idref=prior_rlc_rateChanges_id))
+		clockModel_traceLog_XML = c(clockModel_traceLog_XML, list(bl(), bl(), sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML, rateCategories_logtxt_XML, rateCategories_logtxt_XML2, Indicators_log_txt_XML, LocalRates_log_txt_XML))
+	
+		clockModel_screenLog_XML = c(clockModel_screenLog_XML, clockModel_traceLog_XML, sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML)
 		} # END if (clock_type == "rlc")
 
 
