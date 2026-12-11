@@ -614,7 +614,7 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 		cat("(2) Run Beast2.\n")
 		#run_cmd2 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -java -seed 754321 -overwrite ", outfn)
 		#cat(run_cmd2)
-		run_cmd2 = paste0(">>> /Applications/BEAST\ 2.7.7/bin/beast -seed 754321123 -instances 15 -threads 15 -overwrite runthis_v1.xml")
+		run_cmd2 = paste0(">>> /Applications/BEAST\\\\ 2.7.7/bin/beast -seed 754321123 -instances 15 -threads 15 -overwrite runthis_v1.xml")
 		cat(run_cmd2)
 		
 		cat("\n\n")
@@ -627,7 +627,7 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 		cat("(3) This runs the help for Beast. See also google and the Beast2 website and beast-users google group!\n")
 
 		#run_cmd3 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/lib/beast.jar -help")
-		run_cmd3 = paste0(">>> /Applications/BEAST\ 2.7.7/bin/beast -help")
+		run_cmd3 = paste0(">>> /Applications/BEAST\\\\ 2.7.7/bin/beast -help")
 		cat(run_cmd3)
 		cat("\n\n")
 
@@ -636,14 +636,14 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 		mcc_fn = paste0(get_fn_prefix(settings$treelog_fn), ".mcc")
 		mcc_fn
 		#run_cmd4 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/treeannotator.jar -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
-		run_cmd4 = paste0(">>> /Applications/BEAST\ ", BEAST2_version, "/bin/treeannotator -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
+		run_cmd4 = paste0(">>> /Applications/BEAST\\\\ ", BEAST2_version, "/bin/treeannotator -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
 		cat(run_cmd4)
 		cat("\n\n")
 		#/Applications/BEAST\ 2.7.7/bin/treeannotator -height median -burnin 50 -limit 0 treeLog.txt treeLog.mcc
 		
 		
 		cat("(5) This runs the help for TreeAnnotator. See also google and the Beast2 website and beast-users google group!\n")
-		run_cmd5 = paste0(">>> /Applications/BEAST_", BEAST2_version, "/bin/treeannotator -help")
+		run_cmd5 = paste0(">>> /Applications/BEAST\\\\ ", BEAST2_version, "/bin/treeannotator -help")
 		cat(run_cmd5)
 		cat("\n\n")
 		
@@ -654,7 +654,7 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 
 		cat("(7) This opens the MCC tree in FigTree, if desired. You should also inspect the trace log files with Tracer.app!!\n")
 		mcc_fn_wDir = slashslash(paste0(addslash(getwd()), mcc_fn))
-		run_cmd7 = paste0(">>> open -n /Applications/FigTree\ v1.4.4.app --args ", mcc_fn)
+		run_cmd7 = paste0(">>> open -n /Applications/FigTree\\\\ v1.4.4.app --args ", mcc_fn)
 		cat(run_cmd7)
 		cat("\n==================================================\n")
 

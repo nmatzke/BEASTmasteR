@@ -647,6 +647,9 @@ priors_on_stdev_of_shared_clock_XML = NULL
 	
 		# The dimension of the relaxed clock stateNode is the (number of branches - 1)
 		relaxed_clock_dimension = ntaxa + (ntaxa-1) - 1
+	
+		#rateCategories_of_shared_clock_XML = xmlNode(name="stateNode", 1, attrs=c(id=rateCategories_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.IntegerParameter"))
+
 		
 		# Indicators of Random Local Clock
 		Indicators_of_shared_clock_id = paste0("Indicators_of_", clockModel_name)
@@ -666,13 +669,17 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		LocalRates_idref = paste0("@", LocalRates_of_shared_clock_id)
 		LocalRates_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=LocalRates_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
 
-		# MeanRate of Random Local Clock
-		MeanRate_of_shared_clock_id = paste0("MeanRate_of_", clockModel_name)
+		# parameterized mean
 		clock_rate_mean_idref = paste0("@", mean_of_shared_clock_id)
-		MeanRate_idref = paste0("@", MeanRate_of_shared_clock_id)
-		MeanRate_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=MeanRate_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
+		# Observed MeanRate of Random Local Clock
+		ObservedMeanRate_of_shared_clock_id = paste0("ObservedMeanRate_of_", clockModel_name)
+		ObservedMeanRate_of_shared_clock_idref = paste0("@", ObservedMeanRate_of_shared_clock_id)
+		#MeanRate_of_shared_clock_XML = xmlNode(name="parameter", 0.1, attrs=c(id=ObservedMeanRate_of_shared_clock_id, dimension=relaxed_clock_dimension, spec="parameter.RealParameter", lower=clock_df$clockrate_min, name="stateNode"))
 		
 		state_XMLs = list(bl(), shared_clock_title_XML, bl(), clock_type_XML, mean_of_shared_clock_XML, Indicators_of_shared_clock_XML, LocalRates_of_shared_clock_XML)
+		print("HERE1")
+		print(mean_of_shared_clock_XML)
+		
 		# END STATE XMLs
 
 
@@ -734,15 +741,15 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		distribution_name = paste0("PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
 		param1_name = paste0("lambda_for_PoissonDistrib_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
 		param1_XML = xmlNode(name="parameter", lambda, attrs=list(id=param1_name, estimate="false", name="lambda"))
-		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson", .children=param1_XML))
+		distrib_XML = xmlNode(name="distr", attrs=list(id=distribution_name, spec="beast.base.inference.distribution.Poisson"), .children=list(param1_XML))
 		
-		rlc_rate_change_indicators_name = paste0("RLC_RateChangeIndicators_", clockModel_name)
-		arg_XML = xmlNode(name="arg", attrs=list(idref=rlc_rate_change_indicators_name))
+		#rlc_rate_change_indicators_name = paste0("RLC_RateChangeIndicators_", clockModel_name)
+		arg_XML = xmlNode(name="arg", attrs=list(idref=Indicators_of_shared_clock_id))
 		x_id = paste0("sum_of_RLC_RateChangeIndicators_", clockModel_name)
 		x_XML = xmlNode(name="x", attrs=list(id=x_id, spec="beast.base.evolution.Sum"), .children=list(arg_XML))
 		
 		prior_rlc_rateChanges_id = paste0("prP_on_sum_of_RLC_RateChangeIndicators_", clockModel_name)
-		prior_rlc_rateChanges_XML = xmlNode("prior", attrs=list(id=prior_rlc_rateChanges_id, name="distribution"), .children=list(arg_XML, x_XML))
+		prior_rlc_rateChanges_XML = xmlNode("prior", attrs=list(id=prior_rlc_rateChanges_id, name="distribution"), .children=list(x_XML, distrib_XML))
 		clockModel_priors_XML = cl(clockModel_priors_XML, prior_rlc_rateChanges_XML)
 		
 
@@ -759,8 +766,8 @@ priors_on_stdev_of_shared_clock_XML = NULL
 		ClockRateScaler_operator_XML2 = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id2, parameter=clock_rate_mean_idref, spec="kernel.BactrianScaleOperator", weight="1.0", scaleFactor="0.1", upper="10.0") )
 
 		ClockRateScaler_operator_id3 = paste0("randomClockUpDownOperator_", clockModel_name)
-		up_operator_XML = xmlNode(name="up", attrs=list(idref=clock_rate_mean_idref))
-		down_operator_XML = xmlNode(name="down", attrs=list(idref=tree_name_idref))
+		up_operator_XML = xmlNode(name="up", attrs=list(idref=mean_of_shared_clock_id))
+		down_operator_XML = xmlNode(name="down", attrs=list(idref=tree_name))
 
 		ClockRateScaler_operator_XML3 = xmlNode(name="operator", attrs=list(id=ClockRateScaler_operator_id3, spec="operator.kernel.BactrianUpDownOperator", weight="3.0", scaleFactor="0.1"), .children=list(up_operator_XML, down_operator_XML) )
 
@@ -794,9 +801,9 @@ priors_on_stdev_of_shared_clock_XML = NULL
 			} # END if (log_rateCategories == FALSE)
 		sum_of_rateChanges_log_XML = xmlNode(name="log", attrs=list(idref=x_id))
 		prior_on_sum_of_rateChanges_log_XML = xmlNode(name="log", attrs=list(idref=prior_rlc_rateChanges_id))
-		clockModel_traceLog_XML = c(clockModel_traceLog_XML, list(bl(), bl(), sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML, rateCategories_logtxt_XML, rateCategories_logtxt_XML2, Indicators_log_txt_XML, LocalRates_log_txt_XML))
+		clockModel_traceLog_XML = cl(clockModel_traceLog_XML, list(bl(), bl(), sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML, rateCategories_logtxt_XML, rateCategories_logtxt_XML2, Indicators_log_txt_XML, LocalRates_log_txt_XML))
 	
-		clockModel_screenLog_XML = c(clockModel_screenLog_XML, clockModel_traceLog_XML, sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML)
+		clockModel_screenLog_XML = cl(clockModel_screenLog_XML, sum_of_rateChanges_log_XML, prior_on_sum_of_rateChanges_log_XML)
 		} # END if (clock_type == "rlc")
 
 
