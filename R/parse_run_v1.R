@@ -174,7 +174,7 @@ save_data_stats <- function(data_XMLs, datastats_dir=NULL)
 # Parse the "run" worksheet, and convert "xml" to the full XML file
 #######################################################
 
-parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_source="", printall="short", BEAST2_version="2.5.2")
+parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_source="", printall="short", BEAST2_version="2.7.7")
 	{
 	defaults='
 	outfn=NULL
@@ -631,12 +631,12 @@ parse_run <- function(run_df, xml, outfn="run_df", burnin_fraction=0.5, dataset_
 		cat(run_cmd3)
 		cat("\n\n")
 
-		cat("(4) This runs the TreeAnnotator binary, located in the /bin directory of your BEAST_2.5.2 installation (I have put the Mac default location here, you may have to change this).  TreeAnnotator goes through your post-burnin tree samples and calculates an MCC (Maximum Clade Credibility) tree. Note that this is not the same thing as e.g. a majority-rule 'consensus' tree. See: http://en.wikipedia.org/wiki/Maximum_clade_credibility_tree\n")
+		cat("(4) This runs the TreeAnnotator binary, located in the /bin directory of your BEAST 2.7.7 installation (I have put the Mac default location here, you may have to change this).  TreeAnnotator goes through your post-burnin tree samples and calculates an MCC (Maximum Clade Credibility) tree. Note that this is not the same thing as e.g. a majority-rule 'consensus' tree. See: http://en.wikipedia.org/wiki/Maximum_clade_credibility_tree\n")
 		
 		mcc_fn = paste0(get_fn_prefix(settings$treelog_fn), ".mcc")
 		mcc_fn
 		#run_cmd4 = paste0(">>> java -Xms512m -Xmx512m -Dbeast.load.jars=true -jar /Applications/BEAST_", BEAST2_version, "/treeannotator.jar -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
-		run_cmd4 = paste0(">>> /Applications/BEAST\\\\ ", BEAST2_version, "/bin/treeannotator -heights median -burnin ", burnin, " -limit 0 ", settings$treelog_fn, " ", mcc_fn)
+		run_cmd4 = paste0(">>> /Applications/BEAST\\\\ ", BEAST2_version, "/bin/treeannotator -height median -burnin 50 -limit 0 ", settings$treelog_fn, " ", mcc_fn)
 		cat(run_cmd4)
 		cat("\n\n")
 		#/Applications/BEAST\ 2.7.7/bin/treeannotator -height median -burnin 50 -limit 0 treeLog.txt treeLog.mcc
